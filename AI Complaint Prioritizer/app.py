@@ -1,19 +1,33 @@
+
 import os
+from datetime import datetime
+
 from flask import Flask, render_template, send_from_directory
+
 from config import Config
 from database.seed_data import seed_database
-from routes import citizen_bp, department_bp, community_bp, api_bp
-from datetime import datetime
+from routes import (
+    citizen_bp,
+    department_bp,
+    community_bp,
+    api_bp
+)
+
 
 def create_app():
     app = Flask(__name__)
+
+    # Load application configuration
     app.config.from_object(Config)
 
-    # Ensure upload directory exists
+    # Create writable directories
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
-    os.makedirs(os.path.dirname(Config.DATABASE_PATH), exist_ok=True)
 
-    # Initialize and seed database if necessary
+    database_directory = os.path.dirname(Config.DATABASE_PATH)
+    if database_directory:
+        os.makedirs(database_directory, exist_ok=True)
+
+    # Initialize and seed database
     seed_database()
 
     # Register Blueprints
@@ -27,12 +41,18 @@ def create_app():
     def datetime_format(value, format='%d %b %Y, %I:%M %p'):
         if not value:
             return "N/A"
+
         try:
             if isinstance(value, str):
-                dt = datetime.strptime(value[:19], '%Y-%m-%d %H:%M:%S')
+                dt = datetime.strptime(
+                    value[:19],
+                    '%Y-%m-%d %H:%M:%S'
+                )
             else:
                 dt = value
+
             return dt.strftime(format)
+
         except Exception:
             return str(value)
 
@@ -44,6 +64,7 @@ def create_app():
             'Medium': 'badge-medium',
             'Low': 'badge-low'
         }
+
         return mapping.get(priority, 'badge-neutral')
 
     @app.template_filter('status_badge')
@@ -57,26 +78,44 @@ def create_app():
             'Resolved': 'badge-success',
             'Citizen Confirmed': 'badge-emerald'
         }
+
         return mapping.get(status, 'badge-neutral')
 
-    # Static uploads route
+    # Uploaded file route
     @app.route('/uploads/<path:filename>')
     def uploaded_file(filename):
-        return send_from_directory(Config.UPLOAD_FOLDER, filename)
+        return send_from_directory(
+            Config.UPLOAD_FOLDER,
+            filename
+        )
 
+    # 404 Error Handler
     @app.errorhandler(404)
     def not_found_error(error):
-        return render_template('base.html', not_found=True), 404
+        return render_template(
+            'base.html',
+            not_found=True
+        ), 404
 
     return app
 
+
+# Vercel Flask entry point
 app = create_app()
 
+
+# Local development
 if __name__ == '__main__':
-    print("==================================================================")
-    print(" >> AI Complaint Prioritizer is running on http://127.0.0.1:5000")
+    print("==============================================================")
+    print(" AI Complaint Prioritizer")
+    print(" Running on http://127.0.0.1:5000")
     print(" Citizen Portal: http://127.0.0.1:5000/")
     print(" Department Dashboard: http://127.0.0.1:5000/department/dashboard")
     print(" Track Complaints: http://127.0.0.1:5000/track")
-    print("==================================================================")
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    print("==============================================================")
+
+    app.run(
+        host='127.0.0.1',
+        port=5000,
+        debug=True
+    )

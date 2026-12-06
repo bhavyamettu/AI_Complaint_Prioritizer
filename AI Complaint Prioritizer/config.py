@@ -1,30 +1,52 @@
+
 import os
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+IS_VERCEL = os.environ.get("VERCEL") == "1"
 
 class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'ai-complaint-prioritizer-secret-key-2026-super-secure')
-    DATABASE_PATH = os.path.join(BASE_DIR, 'database', 'complaints.db')
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max upload
-    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp', 'mp4', 'mov', 'webm', 'mp3', 'wav', 'ogg'}
-    
-    # SLA Response Deadlines in hours based on Priority
+    SECRET_KEY = os.environ.get(
+        "SECRET_KEY",
+        "ai-complaint-prioritizer-secret-key-2026-super-secure"
+    )
+
+    # Database path
+    DATABASE_PATH = (
+        "/tmp/complaints.db"
+        if IS_VERCEL
+        else os.path.join(BASE_DIR, "database", "complaints.db")
+    )
+
+    # Upload directory
+    UPLOAD_FOLDER = (
+        "/tmp/uploads"
+        if IS_VERCEL
+        else os.path.join(BASE_DIR, "static", "uploads")
+    )
+
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024
+
+    ALLOWED_EXTENSIONS = {
+        'png', 'jpg', 'jpeg', 'gif', 'webp',
+        'mp4', 'mov', 'webm', 'mp3', 'wav', 'ogg'
+    }
+
+    # SLA Response Deadlines in hours
     SLA_HOURS = {
         'Critical': 24,
         'High': 48,
         'Medium': 72,
         'Low': 120
     }
-    
+
     # Escalation Day thresholds
     ESCALATION_SCHEDULE = {
         'REMINDER_1_DAY': 2,
         'REMINDER_2_DAY': 3,
-        'ESCALATION_LEVEL_1_DAY': 5,  # Senior Municipal Officer
-        'ESCALATION_LEVEL_2_DAY': 7   # Municipal Commissioner
+        'ESCALATION_LEVEL_1_DAY': 5,
+        'ESCALATION_LEVEL_2_DAY': 7
     }
-    
+
     # City Municipal Departments
     DEPARTMENTS = [
         {"id": "DEPT_SAN", "name": "Sanitation Department", "icon": "🗑️", "officer": "Rajesh Sharma", "role": "Chief Sanitation Inspector", "email": "sanitation@city.gov", "phone": "+91 98765 43210"},
@@ -39,8 +61,8 @@ class Config:
         {"id": "DEPT_ENV", "name": "Environmental Department", "icon": "🍃", "officer": "Rohan Deshmukh", "role": "Pollution Control Officer", "email": "environment@city.gov", "phone": "+91 98765 43219"},
         {"id": "DEPT_SAFETY", "name": "Public Safety Department", "icon": "🛡️", "officer": "Harish Rawat", "role": "City Safety Marshall", "email": "safety@city.gov", "phone": "+91 98765 43220"}
     ]
-    
-    # Categories and their primary default routing
+
+    # Categories and default department routing
     CATEGORIES = [
         {"id": "Garbage", "name": "Garbage & Waste Collection", "dept_id": "DEPT_SAN", "icon": "🗑️"},
         {"id": "Roads", "name": "Damaged Roads & Potholes", "dept_id": "DEPT_ROADS", "icon": "🛣️"},
