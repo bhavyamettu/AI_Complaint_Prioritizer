@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Dashboard & Public Analytics — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem;">
+  <!-- Header -->
+  <div style="margin-bottom: 2.5rem; text-align: center;">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(59, 130, 246, 0.1); padding: 0.35rem 0.9rem; border-radius: var(--radius-full); margin-bottom: 0.75rem;">
+      <span>📊</span> Public Transparency & Civic Health
+    </div>
+    <h1 style="font-size: 2.5rem;">Community Issues Dashboard</h1>
+    <p style="color: var(--text-secondary); max-width: 650px; margin: 0.5rem auto 0;">
+      Real-time citywide metrics, category distributions, municipal department resolution efficiency, and interactive complaint heatmaps.
+    </p>
+  </div>
+
+  <!-- Big Stat Metrics -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem;">
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">📋</div>
+      <div>
+        <div class="stat-val">{{ stats.total }}</div>
+        <div class="stat-lbl">Total Reported</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">🔴</div>
+      <div>
+        <div class="stat-val">{{ stats.critical }}</div>
+        <div class="stat-lbl">Critical Addressed</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #4ade80;">✅</div>
+      <div>
+        <div class="stat-val">{{ stats.resolved }}</div>
+        <div class="stat-lbl">Resolved Issues</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #c4b5fd;">⚡</div>
+      <div>
+        <div class="stat-val">{{ stats.resolution_rate }}%</div>
+        <div class="stat-lbl">Resolution Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout: Category Breakdown Progress & Charts -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+    
+    <!-- LEFT: Common Community Issues List -->
+    <div class="glass-card">
+      <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span>🏘️</span> Common Community Issues
+      </h3>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for cat in stats.category_breakdown %}
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.35rem;">
+            <span>{{ cat.category }}</span>
+            <span style="color: #60a5fa;">{{ cat.count }} issues</span>
+          </div>
+          <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.06); border-radius: var(--radius-full); overflow: hidden;">
+            <div style="height: 100%; width: {{ (cat.count / (stats.total if stats.total > 0 else 1) * 100)|round|int }}%; background: var(--accent-gradient); border-radius: var(--radius-full);"></div>
+          </div>
+        </div>
+        {% else %}
+        <div style="color: var(--text-muted); text-align: center; padding: 2rem;">No complaint categories recorded yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- RIGHT: Charts Widget (Category & Priority) -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="glass-card" style="display: flex; flex-direction: column;">
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📈</span> Category Distribution
+        </h3>
+        <div style="flex: 1; min-height: 220px; position: relative;">
+          <canvas id="categoryDistributionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card" style="display: flex; flex-direction: column;">
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>⚡</span> Priority Breakdown
+        </h3>
+        <div style="flex: 1; min-height: 160px; position: relative;">
+          <canvas id="priorityBreakdownChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Community Map Section -->
+  <div class="glass-card" style="margin-bottom: 3rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+      <div>
+        <h3 style="font-size: 1.25rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>🗺️</span> Real-Time Citywide Issues Map
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Visual representation of reported civic issues across municipal wards.
+        </p>
+      </div>
+      <div style="display: flex; gap: 1rem; font-size: 0.8rem;">
+        <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width:10px; height:10px; border-radius:50%; background:#ef4444;"></span> Critical</span>
+        <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width:10px; height:10px; border-radius:50%; background:#f97316;"></span> High</span>
+        <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width:10px; height:10px; border-radius:50%; background:#eab308;"></span> Medium</span>
+        <span style="display: flex; align-items: center; gap: 0.3rem;"><span style="width:10px; height:10px; border-radius:50%; background:#10b981;"></span> Low</span>
+      </div>
+    </div>
+    <div id="community-map-container"></div>
+  </div>
+
+  <!-- Department Resolution Leaderboard -->
+  <div class="glass-card" style="margin-bottom: 3rem;">
+    <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.4rem;">
+      <span>🏆</span> Municipal Department Performance & SLA Leaderboard
+    </h3>
+    
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Officer in Charge</th>
+            <th>Total Assigned</th>
+            <th>Resolved</th>
+            <th>Active Critical</th>
+            <th>Escalated</th>
+            <th>Resolution Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in leaderboard %}
+          <tr>
+            <td style="font-weight: 700; font-size: 0.95rem;">
+              <span>{{ d.icon }}</span> {{ d.name }}
+            </td>
+            <td>{{ d.officer_name }}</td>
+            <td><strong>{{ d.total_received }}</strong></td>
+            <td style="color: #4ade80;">{{ d.resolved_count }}</td>
+            <td>
+              {% if d.active_critical > 0 %}
+              <span class="badge badge-critical">{{ d.active_critical }} Active</span>
+              {% else %}
+              <span style="color: var(--text-muted); font-size: 0.85rem;">0</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if d.escalated_count > 0 %}
+              <span class="badge badge-escalated">{{ d.escalated_count }}</span>
+              {% else %}
+              <span style="color: var(--text-muted); font-size: 0.85rem;">0</span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: var(--radius-full); width: 80px;">
+                  <div style="height: 100%; width: {{ d.rate|int }}%; background: var(--low); border-radius: var(--radius-full);"></div>
+                </div>
+                <strong style="font-size: 0.85rem;">{{ d.rate }}%</strong>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Resolved Spotlight -->
+  {% if recent_resolved %}
+  <div class="glass-card">
+    <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.4rem;">
+      <span>✨</span> Recently Resolved in the Community
+    </h3>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+      {% for r in recent_resolved %}
+      <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <span style="font-family: monospace; font-size: 0.8rem; color: #60a5fa;">{{ r.complaint_id }}</span>
+          <span class="badge badge-success" style="font-size: 0.7rem;">✓ Resolved</span>
+        </div>
+        <h4 style="font-size: 1rem; margin-bottom: 0.35rem;">{{ r.title }}</h4>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          📍 {{ r.address }} &bull; {{ r.dept_name }}
+        </p>
+        <div style="background: rgba(16, 185, 129, 0.08); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: #4ade80;">
+          "{{ r.resolution_notes or 'Work inspected and closed successfully.' }}"
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/community_dashboard.js') }}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const statsData = {{ stats|tojson }};
+    const mapData = {{ map_data|tojson }};
+    initCommunityCharts(statsData);
+    initCommunityMap(mapData);
+  });
+</script>
+{% endblock %}

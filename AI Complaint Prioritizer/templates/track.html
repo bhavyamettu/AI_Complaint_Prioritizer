@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Track Complaint — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem;">
+  <!-- Lookup Search Box -->
+  <div style="max-width: 680px; margin: 0 auto 2.5rem; text-align: center;">
+    <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Track Complaint Status</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
+      Enter your unique Complaint ID to monitor real-time AI dispatch, department activity, reminders, and resolution proof.
+    </p>
+
+    <form action="{{ url_for('citizen.track_search') }}" method="GET" style="display: flex; gap: 0.5rem; background: var(--bg-card); padding: 0.5rem; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-full); box-shadow: var(--shadow-md);">
+      <input type="text" name="id" value="{{ searched_id or (complaint.complaint_id if complaint else '') }}" placeholder="Enter Complaint ID (e.g. AICP-2026-00101)..." class="form-control" style="background: transparent; border: none; padding-left: 1.5rem;" required>
+      <button type="submit" class="btn btn-primary" style="border-radius: var(--radius-full); padding: 0.65rem 1.75rem;">
+        🔍 Track
+      </button>
+    </form>
+  </div>
+
+  {% if complaint %}
+  <!-- Complaint Banner & SLA Header -->
+  <div class="track-header-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+          <span style="font-family: monospace; font-size: 1.3rem; font-weight: 700; color: #60a5fa;">{{ complaint.complaint_id }}</span>
+          <span class="badge {{ complaint.priority|priority_badge }}" style="font-size: 0.85rem;">{{ complaint.priority }} Priority</span>
+          <span class="badge {{ complaint.status|status_badge }}" style="font-size: 0.85rem;">{{ complaint.status }}</span>
+          {% if complaint.is_escalated %}
+          <span class="badge badge-escalated">⚠️ Escalated (Level {{ complaint.escalation_level }})</span>
+          {% endif %}
+        </div>
+        <h2 style="font-size: 1.65rem;">{{ complaint.title }}</h2>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem; font-size: 0.95rem;">
+          📍 {{ complaint.address }} &bull; <span style="color: var(--text-muted);">{{ complaint.ward }}</span>
+        </p>
+      </div>
+
+      <div style="text-align: right; background: rgba(15, 23, 42, 0.7); padding: 0.9rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+        <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Department Assigned</div>
+        <div style="font-weight: 700; font-size: 1.05rem; color: var(--text-primary); margin-top: 0.2rem;">
+          {{ complaint.dept_icon }} {{ complaint.dept_name }}
+        </div>
+        <div style="font-size: 0.825rem; color: var(--text-secondary); margin-top: 0.2rem;">
+          Officer: {{ complaint.officer_name }} ({{ complaint.dept_phone }})
+        </div>
+      </div>
+    </div>
+
+    <!-- Escalation Alert Banner if active -->
+    {% if complaint.is_escalated %}
+    <div style="background: rgba(239, 68, 68, 0.12); border-left: 4px solid var(--critical); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin-top: 1rem;">
+      <div style="font-weight: 700; color: #f87171; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;">
+        <span>⚠️</span> AI Follow-Up & Escalation Alert: Level {{ complaint.escalation_level }}
+      </div>
+      <div style="font-size: 0.875rem; color: var(--text-primary); margin-top: 0.25rem;">
+        This issue has been formally escalated to <strong>{{ complaint.escalation_target or 'Senior Municipal Authority' }}</strong> due to elapsed SLA threshold.
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Main Tracking Grid: Stepper on Left, Details on Right -->
+  <div class="track-grid">
+    <!-- LEFT: 6-Stage Progress Stepper -->
+    <div class="glass-card">
+      <h3 style="font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span>🔄</span> Real-Time Resolution Lifecycle
+      </h3>
+
+      <div class="tracker-stepper">
+        {% for stage in stages %}
+          {% set step_idx = loop.index0 %}
+          {% set is_completed = step_idx <= current_status_idx %}
+          {% set is_current = step_idx == current_status_idx %}
+          <div class="step-item {% if is_completed %}completed{% endif %} {% if is_current %}current{% endif %}">
+            <div class="step-node">
+              {% if is_completed and not is_current %}
+                ✓
+              {% else %}
+                {{ loop.index }}
+              {% endif %}
+            </div>
+            <div class="step-content">
+              <div class="step-header">
+                <div class="step-title" style="color: {% if is_current %}#60a5fa{% elif is_completed %}#4ade80{% else %}var(--text-muted){% endif %};">
+                  {{ stage.icon }} {{ stage.label }}
+                </div>
+                {% if is_current %}
+                  <span class="badge badge-info">Current Stage</span>
+                {% elif is_completed %}
+                  <span style="font-size: 0.75rem; color: #4ade80; font-weight: 600;">COMPLETED</span>
+                {% endif %}
+              </div>
+              <div class="step-desc">
+                {% if stage.key == 'Submitted' %}
+                  Complaint recorded in system. Citizen details verified.
+                {% elif stage.key == 'AI Analyzed' %}
+                  NLP intent processed: Categorized as <strong>{{ complaint.category }}</strong> with <strong>{{ complaint.priority }}</strong> Priority.
+                {% elif stage.key == 'Department Assigned' %}
+                  Dispatched to {{ complaint.dept_name }}. Assigned SLA: {{ complaint.sla_hours }} hours.
+                {% elif stage.key == 'Accepted' %}
+                  Officer acknowledged request and scheduled field inspection.
+                {% elif stage.key == 'In Progress' %}
+                  Field squad dispatched: <strong>{{ complaint.assigned_worker or 'Municipal Field Squad' }}</strong>.
+                {% elif stage.key == 'Resolved' %}
+                  Work completed on site. Resolution verified.
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Action Timeline Updates Log -->
+      <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-glass);">
+        <h4 style="font-size: 1.05rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>📜</span> Activity Log & Department Remarks
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          {% for u in updates %}
+          <div style="background: rgba(15, 23, 42, 0.5); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.25rem;">
+              <strong style="color: #93c5fd;">{{ u.actor_name }} ({{ u.actor_role }})</strong>
+              <span style="color: var(--text-muted);">{{ u.created_at|datetime_format }}</span>
+            </div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary);">
+              {{ u.remarks }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Complaint Evidence & Resolution Proof -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Complaint Information Card -->
+      <div class="glass-card">
+        <h4 style="font-size: 1.05rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>📋</span> Complaint Description
+        </h4>
+        <div style="font-size: 0.925rem; color: var(--text-primary); line-height: 1.6; background: rgba(10, 15, 29, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          {{ complaint.description }}
+        </div>
+
+        {% if complaint.voice_transcript %}
+        <div style="margin-top: 1rem; background: rgba(59, 130, 246, 0.08); border-left: 3px solid var(--accent-primary); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.85rem;">
+          <div style="font-weight: 700; color: #93c5fd; margin-bottom: 0.2rem;">🎤 Voice Transcript:</div>
+          <div style="font-style: italic; color: var(--text-secondary);">"{{ complaint.voice_transcript }}"</div>
+        </div>
+        {% endif %}
+
+        {% if complaint.photo_file %}
+        <div style="margin-top: 1.25rem;">
+          <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-secondary);">📷 Citizen Evidence Photo:</div>
+          <img src="{{ url_for('static', filename='uploads/' + complaint.photo_file) }}" alt="Citizen Evidence" class="evidence-thumb" style="height: 180px; width: 100%; object-fit: cover; border-radius: var(--radius-md);" onerror="this.src='https://images.unsplash.com/photo-1541888946425-d0fbb18015f6?w=600&auto=format&fit=crop&q=60'">
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Resolution Proof Photo (If Resolved) -->
+      {% if complaint.status in ['Resolved', 'Citizen Confirmed'] %}
+      <div class="glass-card" style="border: 2px solid var(--low); background: rgba(16, 185, 129, 0.05);">
+        <h4 style="font-size: 1.1rem; color: #4ade80; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>✅</span> Verified Resolution Proof
+        </h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+          Official resolution notes: <strong>{{ complaint.resolution_notes or 'Repairs completed and verified by field engineering squad.' }}</strong>
+        </p>
+
+        {% if complaint.resolution_proof %}
+        <img src="{{ url_for('static', filename='uploads/' + complaint.resolution_proof) }}" alt="Resolution Proof" class="evidence-thumb" style="height: 200px; width: 100%; object-fit: cover; border-radius: var(--radius-md);" onerror="this.src='https://images.unsplash.com/photo-1584467735815-f778f274e296?w=600&auto=format&fit=crop&q=60'">
+        {% endif %}
+
+        {% if complaint.status != 'Citizen Confirmed' %}
+        <!-- Citizen Confirmation Form -->
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(16, 185, 129, 0.2);">
+          <form action="{{ url_for('citizen.confirm_resolution', complaint_id=complaint.complaint_id) }}" method="POST">
+            <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem;">Citizen Confirmation & Feedback:</div>
+            
+            <div class="form-group">
+              <label class="form-label" style="font-size: 0.8rem;">Rate Resolution Quality</label>
+              <input type="hidden" name="rating" id="feedback_rating_input" value="5">
+              <div style="display: flex; gap: 0.4rem; font-size: 1.4rem;">
+                <button type="button" class="star-rating-btn" data-value="1" style="background:none; border:none; cursor:pointer; color:#facc15;">★</button>
+                <button type="button" class="star-rating-btn" data-value="2" style="background:none; border:none; cursor:pointer; color:#facc15;">★</button>
+                <button type="button" class="star-rating-btn" data-value="3" style="background:none; border:none; cursor:pointer; color:#facc15;">★</button>
+                <button type="button" class="star-rating-btn" data-value="4" style="background:none; border:none; cursor:pointer; color:#facc15;">★</button>
+                <button type="button" class="star-rating-btn" data-value="5" style="background:none; border:none; cursor:pointer; color:#facc15;">★</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <input type="text" name="feedback" class="form-control" placeholder="Leave remarks (e.g. 'Great work, road is fully cleared!')...">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+              ✓ Confirm Satisfactory Resolution & Close
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <div style="margin-top: 1rem; background: rgba(16, 185, 129, 0.15); padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; color: #4ade80; font-weight: 600; text-align: center;">
+          🎉 Issue closed with citizen verification!
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Automated Continuous Reminder Log -->
+      {% if reminders %}
+      <div class="glass-card">
+        <h4 style="font-size: 1.05rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>🔔</span> Follow-Up Reminders Sent ({{ reminders|length }})
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+          {% for rem in reminders %}
+          <div style="font-size: 0.825rem; background: rgba(15, 23, 42, 0.4); padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid {% if rem.escalation_level > 0 %}var(--critical){% else %}var(--medium){% endif %};">
+            <div style="display: flex; justify-content: space-between; font-weight: 600; color: var(--text-primary);">
+              <span>Reminder #{{ rem.reminder_number }} &bull; {{ rem.recipient_name }}</span>
+              <span style="color: var(--text-muted);">{{ rem.sent_at|datetime_format }}</span>
+            </div>
+            <div style="color: var(--text-secondary); margin-top: 0.2rem;">{{ rem.message }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tracker.js') }}"></script>
+{% endblock %}

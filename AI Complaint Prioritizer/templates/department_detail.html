@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Complaint {{ complaint.complaint_id }} — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem;">
+  <!-- Back Link & Action Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <a href="{{ url_for('department.dashboard') }}" class="btn btn-outline btn-sm">
+      ← Back to Department Dashboard
+    </a>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem;">
+      <!-- Simulation Controls for live demonstration -->
+      <form action="{{ url_for('department.simulate_time', complaint_id=complaint.complaint_id) }}" method="POST" style="display: inline;">
+        <input type="hidden" name="days" value="1">
+        <button type="submit" class="btn btn-secondary btn-sm" title="Advance simulated clock to test automated reminders and escalations">
+          ⏱️ Fast-Forward Time (+1 Day)
+        </button>
+      </form>
+
+      {% if complaint.simulated_days_offset > 0 or complaint.is_escalated %}
+      <form action="{{ url_for('department.reset_time', complaint_id=complaint.complaint_id) }}" method="POST" style="display: inline;">
+        <button type="submit" class="btn btn-outline btn-sm" title="Reset simulated days and escalations">
+          🔄 Reset Simulation
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Header Banner -->
+  <div class="track-header-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem;">
+          <span style="font-family: monospace; font-size: 1.35rem; font-weight: 700; color: #60a5fa;">{{ complaint.complaint_id }}</span>
+          <span class="badge {{ complaint.priority|priority_badge }}">{{ complaint.priority }} Priority</span>
+          <span class="badge {{ complaint.status|status_badge }}">{{ complaint.status }}</span>
+          {% if complaint.is_escalated %}
+          <span class="badge badge-escalated">⚠️ Escalation Level {{ complaint.escalation_level }}</span>
+          {% endif %}
+        </div>
+        <h1 style="font-size: 1.75rem;">{{ complaint.title }}</h1>
+        <p style="color: var(--text-secondary); margin-top: 0.25rem;">
+          📍 {{ complaint.address }} ({{ complaint.ward }}) &bull; Registered: {{ complaint.created_at|datetime_format }}
+        </p>
+      </div>
+
+      <div style="text-align: right; background: rgba(15, 23, 42, 0.7); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Simulated Elapsed Time</div>
+        <div style="font-size: 1.15rem; font-weight: 700; color: #facc15; margin-top: 0.2rem;">
+          {{ complaint.simulated_days_offset }} Days Elapsed
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-secondary);">Reminders Sent: {{ complaint.reminder_count }}</div>
+      </div>
+    </div>
+
+    {% if complaint.is_escalated %}
+    <div style="background: rgba(239, 68, 68, 0.12); border-left: 4px solid var(--critical); padding: 0.9rem 1.2rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+      <strong style="color: #f87171;">⚠️ ACTIVE ESCALATION:</strong> Level {{ complaint.escalation_level }} &bull; Notified to <strong>{{ complaint.escalation_target or 'Senior Municipal Authority' }}</strong>.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Two Column Layout: AI Diagnostic & Evidence vs Action Form -->
+  <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: start;">
+    
+    <!-- LEFT: AI Diagnostic Breakdown & Evidence -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- AI Diagnostic Card -->
+      <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-glass);">
+          <h3 style="font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>🤖</span> AI Diagnostic & Multi-Factor Scoring
+          </h3>
+          <span class="badge badge-purple">Confidence: {{ (complaint.ai_confidence * 100)|int }}%</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Identified Category</div>
+            <div style="font-weight: 700; color: #60a5fa;">{{ complaint.category }}</div>
+          </div>
+          <div style="background: rgba(15, 23, 42, 0.6); padding: 0.75rem 1rem; border-radius: var(--radius-sm);">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Assigned SLA Target</div>
+            <div style="font-weight: 700; color: #facc15;">⚡ {{ complaint.sla_hours }} Hours</div>
+          </div>
+        </div>
+
+        {% if complaint.ai_factors %}
+        <div style="margin-bottom: 1rem; background: rgba(10, 15, 29, 0.5); padding: 0.9rem; border-radius: var(--radius-md);">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0.5rem; text-transform: uppercase;">
+            Composite Factor Scores:
+          </div>
+          <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem;">
+            <div>Hazard Severity: <strong>{{ complaint.ai_factors.hazard_risk_score or 0 }}/60</strong></div>
+            <div>Vulnerability Multiplier: <strong>{{ complaint.ai_factors.vulnerability_score or 0 }}/30</strong></div>
+            <div>Stagnation Factor: <strong>{{ complaint.ai_factors.duration_factor or 0 }}/35</strong></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div style="background: rgba(10, 15, 29, 0.7); border-left: 3px solid var(--accent-primary); padding: 0.85rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+          <strong>AI Rationale:</strong> {{ complaint.ai_reasoning }}
+        </div>
+      </div>
+
+      <!-- Citizen Details & Evidence -->
+      <div class="glass-card">
+        <h3 style="font-size: 1.15rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>👤</span> Citizen Information & Evidence
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+          <div><span style="color: var(--text-muted);">Name:</span> <strong>{{ complaint.citizen_name }}</strong></div>
+          <div><span style="color: var(--text-muted);">Phone:</span> <strong>{{ complaint.citizen_phone }}</strong></div>
+          <div><span style="color: var(--text-muted);">Email:</span> <span>{{ complaint.citizen_email or 'N/A' }}</span></div>
+          <div><span style="color: var(--text-muted);">Ward:</span> <span>{{ complaint.ward }}</span></div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">
+            Complaint Description:
+          </div>
+          <div style="background: rgba(10, 15, 29, 0.6); padding: 0.9rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; line-height: 1.5;">
+            {{ complaint.description }}
+          </div>
+        </div>
+
+        {% if complaint.voice_transcript %}
+        <div style="margin-bottom: 1.25rem; background: rgba(59, 130, 246, 0.08); border-left: 3px solid var(--accent-primary); padding: 0.75rem 1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.85rem;">
+          <div style="font-weight: 700; color: #93c5fd; margin-bottom: 0.2rem;">🎤 Voice Speech-to-Text Transcript:</div>
+          <div style="font-style: italic;">"{{ complaint.voice_transcript }}"</div>
+        </div>
+        {% endif %}
+
+        {% if complaint.photo_file %}
+        <div style="margin-top: 1rem;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">
+            Uploaded Photo Evidence:
+          </div>
+          <img src="{{ url_for('static', filename='uploads/' + complaint.photo_file) }}" alt="Evidence" style="max-height: 240px; width: 100%; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--border-glass);" onerror="this.src='https://images.unsplash.com/photo-1541888946425-d0fbb18015f6?w=600&auto=format&fit=crop&q=60'">
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Reminders & Follow-Ups History -->
+      {% if reminders %}
+      <div class="glass-card">
+        <h3 style="font-size: 1.15rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>🔔</span> Automated Follow-Up Reminders History ({{ reminders|length }})
+        </h3>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+          {% for r in reminders %}
+          <div style="background: rgba(15, 23, 42, 0.5); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border-left: 3px solid {% if r.escalation_level > 0 %}var(--critical){% else %}var(--medium){% endif %};">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.25rem;">
+              <strong>Reminder #{{ r.reminder_number }} &bull; Recipient: {{ r.recipient_name }} ({{ r.recipient_role }})</strong>
+              <span style="color: var(--text-muted);">{{ r.sent_at|datetime_format }}</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">{{ r.message }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT: Officer Action Form & Proof Upload -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="glass-card" style="border-top: 4px solid var(--accent-primary);">
+        <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.4rem;">
+          <span>⚡</span> Department Actions & Dispatch
+        </h3>
+
+        <form action="{{ url_for('department.update_status', complaint_id=complaint.complaint_id) }}" method="POST" enctype="multipart/form-data">
+          
+          <div class="form-group">
+            <label class="form-label" for="status">Transition Status</label>
+            <select name="status" id="status" class="form-control" required>
+              <option value="Accepted" {% if complaint.status == 'Accepted' %}selected{% endif %}>Accepted (Officer Acknowledged)</option>
+              <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress (Worker on Site)</option>
+              <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved (Close with Proof)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="assigned_worker">Assign Field Worker / Squad</label>
+            <input type="text" name="assigned_worker" id="assigned_worker" value="{{ complaint.assigned_worker or '' }}" placeholder="e.g. Field Team #3, Ramesh Kumar" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="remarks">Official Remarks / Action Taken</label>
+            <textarea name="remarks" id="remarks" class="form-control" placeholder="Describe actions taken, materials used, or resolution notes...">{{ complaint.resolution_notes or '' }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>📸 Resolution Proof Photo</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">(Required to verify closure)</span>
+            </label>
+            <input type="file" name="proof_photo" accept="image/*" class="form-control">
+          </div>
+
+          <div style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+              💾 Save & Update Complaint
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {% if complaint.resolution_proof %}
+      <div class="glass-card" style="border: 2px solid var(--low);">
+        <h4 style="font-size: 1.05rem; color: #4ade80; margin-bottom: 0.5rem;">Verified Resolution Proof Photo</h4>
+        <img src="{{ url_for('static', filename='uploads/' + complaint.resolution_proof) }}" alt="Resolution Proof" style="max-height: 200px; width: 100%; object-fit: cover; border-radius: var(--radius-md);" onerror="this.src='https://images.unsplash.com/photo-1584467735815-f778f274e296?w=600&auto=format&fit=crop&q=60'">
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

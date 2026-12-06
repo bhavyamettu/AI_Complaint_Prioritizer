@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Complaint Prioritizer — Report. Prioritize. Resolve.{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-tag">
+      <span>✨</span> Next-Gen Civic Platform with Autonomous Follow-Up
+    </div>
+
+    <h1 class="hero-title">
+      AI Complaint Prioritizer<br>
+      <span>Report. Prioritize. Resolve.</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Have a problem in your community? Report it once. Our AI identifies its priority, auto-dispatches it to the right department, and keeps sending continuous follow-ups until resolved.
+    </p>
+
+    <div class="hero-cta-group">
+      <a href="{{ url_for('citizen.report') }}" class="btn btn-primary btn-lg" id="hero-report-btn">
+        📝 Report a Problem
+      </a>
+      <a href="{{ url_for('citizen.report') }}#voice-mode" class="btn btn-secondary btn-lg" id="hero-voice-btn">
+        🎤 Voice Complaint
+      </a>
+      <a href="{{ url_for('citizen.track_search') }}" class="btn btn-outline btn-lg" id="hero-track-btn">
+        🔍 Track Complaint
+      </a>
+      <a href="{{ url_for('citizen.report', emergency=1) }}" class="btn btn-critical btn-lg" id="hero-emergency-btn">
+        🚨 Emergency Fast-Track
+      </a>
+    </div>
+
+    <!-- Quick ID Search Box -->
+    <div style="max-width: 550px; margin: 0 auto 3rem;">
+      <form action="{{ url_for('citizen.track_search') }}" method="GET" style="display: flex; gap: 0.5rem; background: rgba(15,23,42,0.8); padding: 0.4rem; border: 1px solid var(--border-glass-hover); border-radius: var(--radius-full); box-shadow: var(--shadow-md);">
+        <input type="text" name="id" placeholder="Enter Complaint ID (e.g. AICP-2026-00101)..." class="form-control" style="background: transparent; border: none; padding-left: 1.25rem; font-size: 0.95rem;" required>
+        <button type="submit" class="btn btn-primary btn-sm" style="border-radius: var(--radius-full); padding: 0.6rem 1.4rem;">
+          Track Status
+        </button>
+      </form>
+    </div>
+
+    <!-- Live Citywide Stats Ticker -->
+    <div class="stats-ticker-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">📋</div>
+        <div>
+          <div class="stat-val">{{ stats.total }}</div>
+          <div class="stat-lbl">Total Registered</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">🔴</div>
+        <div>
+          <div class="stat-val">{{ stats.critical }}</div>
+          <div class="stat-lbl">Critical Addressed</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #4ade80;">✅</div>
+        <div>
+          <div class="stat-val">{{ stats.resolved }}</div>
+          <div class="stat-lbl">Resolved Issues</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: #c4b5fd;">⚡</div>
+        <div>
+          <div class="stat-val">{{ stats.resolution_rate }}%</div>
+          <div class="stat-lbl">Resolution Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section style="padding: 4rem 0; background: rgba(15, 23, 42, 0.4); border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Zero Hassle • 100% Transparent</div>
+      <h2 class="section-title">How The System Works</h2>
+      <p style="color: var(--text-secondary); max-width: 600px; margin: 0.5rem auto 0;">
+        From the moment you speak or type your complaint, our automated AI engine coordinates with municipal authorities until the work is verified.
+      </p>
+    </div>
+
+    <div class="workflow-steps-grid">
+      <div class="workflow-card">
+        <div class="workflow-step-num">STEP 1</div>
+        <div class="workflow-icon">🎤</div>
+        <h4>Report Problem</h4>
+        <p>Speak or type your issue in any language. Attach photos and GPS location with one click.</p>
+      </div>
+
+      <div class="workflow-card">
+        <div class="workflow-step-num">STEP 2</div>
+        <div class="workflow-icon">🤖</div>
+        <h4>AI Categorization</h4>
+        <p>AI extracts keywords, detects danger severity, and predicts the exact category & priority score.</p>
+      </div>
+
+      <div class="workflow-card">
+        <div class="workflow-step-num">STEP 3</div>
+        <div class="workflow-icon">🏢</div>
+        <h4>Auto Routing</h4>
+        <p>No confusion! AI routes directly to the correct department (Sanitation, Roads, Electrical, etc.).</p>
+      </div>
+
+      <div class="workflow-card">
+        <div class="workflow-step-num">STEP 4</div>
+        <div class="workflow-icon">🔔</div>
+        <h4>Continuous Follow-Up</h4>
+        <p>SLA countdown begins. Automated daily reminders & multi-tier escalations trigger if delayed.</p>
+      </div>
+
+      <div class="workflow-card">
+        <div class="workflow-step-num">STEP 5</div>
+        <div class="workflow-icon">✅</div>
+        <h4>Proof & Resolution</h4>
+        <p>Department uploads proof of work. Citizen receives instant update and confirms closure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem vs Solution Comparison -->
+<section style="padding: 5rem 0;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">The Innovation</div>
+      <h2 class="section-title">Solving Real Civic Bottlenecks</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+      <div class="glass-card" style="border-left: 4px solid var(--critical);">
+        <h3 style="color: #f87171; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>❌</span> Traditional Citizen Grievance
+        </h3>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem; color: var(--text-secondary); font-size: 0.95rem;">
+          <li>⚠️ Citizens don't know which municipal department to contact.</li>
+          <li>⚠️ Critical hazards (open manholes, live wires) get lost in routine queues.</li>
+          <li>⚠️ Uncomfortable typing or writing lengthy official letters.</li>
+          <li>⚠️ Zero follow-up: complaints sit unaddressed for months without accountability.</li>
+          <li>⚠️ No photo proof or transparent tracking stages for citizens.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card" style="border-left: 4px solid var(--low);">
+        <h3 style="color: #4ade80; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span>✨</span> AI Complaint Prioritizer
+        </h3>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.85rem; color: var(--text-primary); font-size: 0.95rem;">
+          <li>✅ <strong>Intelligent Routing:</strong> AI automatically selects the right department.</li>
+          <li>✅ <strong>Multi-Factor Scoring:</strong> Hazards near schools/hospitals auto-escalate to Critical.</li>
+          <li>✅ <strong>Voice-to-Text:</strong> "Tap & speak" makes reporting accessible to everyone.</li>
+          <li>✅ <strong>Continuous Escalation Engine:</strong> Automated reminders on Day 2, 3, and senior officer escalation on Day 5 & 7.</li>
+          <li>✅ <strong>Proof of Resolution:</strong> Officers must upload photo evidence to close complaints.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Municipal Departments Directory Strip -->
+<section style="padding: 3rem 0; background: rgba(17, 24, 39, 0.6); border-top: 1px solid var(--border-glass);">
+  <div class="container">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <h3 style="font-size: 1.4rem;">Connected Municipal Departments</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary);">Direct automated routing to 11 city municipal engineering departments.</p>
+      </div>
+      <a href="{{ url_for('community.departments_list') }}" class="btn btn-outline btn-sm">
+        View All Departments & Officers →
+      </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
+      {% for d in departments[:6] %}
+      <div class="glass-card" style="padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+        <span style="font-size: 2rem;">{{ d.icon }}</span>
+        <div>
+          <div style="font-weight: 700; font-size: 0.95rem;">{{ d.name }}</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">{{ d.officer }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

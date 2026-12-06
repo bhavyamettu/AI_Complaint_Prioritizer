@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Dashboard — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem;">
+  <!-- Dashboard Header -->
+  <div class="dashboard-header">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">
+        <span>🏛️</span> {{ session.get('officer_role', 'Municipal Officer') }}
+      </div>
+      <h1 style="font-size: 2rem; margin-top: 0.2rem;">
+        {{ session.get('dept_icon', '🏛️') }} {{ session.get('dept_name', 'Municipal Operations Center') }}
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Active Officer: <strong>{{ session.get('officer_name', 'Officer') }}</strong> &bull; AI Continuous Prioritization & Dispatch Active
+      </p>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <a href="{{ url_for('department.login') }}" class="btn btn-secondary btn-sm">
+        🔄 Switch Department
+      </a>
+      <a href="{{ url_for('citizen.report') }}" class="btn btn-primary btn-sm">
+        + New Complaint
+      </a>
+    </div>
+  </div>
+
+  <!-- Priority Stat Cards Grid -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <a href="{{ url_for('department.dashboard', priority='Critical') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid var(--critical);">
+      <div class="stat-icon" style="background: var(--critical-bg); color: #f87171;">🔴</div>
+      <div>
+        <div class="stat-val" style="color: #f87171;">{{ stats.critical }}</div>
+        <div class="stat-lbl">Critical</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('department.dashboard', priority='High') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid var(--high);">
+      <div class="stat-icon" style="background: var(--high-bg); color: #fb923c;">🟠</div>
+      <div>
+        <div class="stat-val" style="color: #fb923c;">{{ stats.high }}</div>
+        <div class="stat-lbl">High Priority</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('department.dashboard', priority='Medium') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid var(--medium);">
+      <div class="stat-icon" style="background: var(--medium-bg); color: #facc15;">🟡</div>
+      <div>
+        <div class="stat-val" style="color: #facc15;">{{ stats.medium }}</div>
+        <div class="stat-lbl">Medium</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('department.dashboard', priority='Low') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid var(--low);">
+      <div class="stat-icon" style="background: var(--low-bg); color: #4ade80;">🟢</div>
+      <div>
+        <div class="stat-val" style="color: #4ade80;">{{ stats.low }}</div>
+        <div class="stat-lbl">Low</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('department.dashboard', status='Escalated') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.08);">
+      <div class="stat-icon" style="background: rgba(239, 68, 68, 0.2); color: #f87171;">⚠️</div>
+      <div>
+        <div class="stat-val" style="color: #fca5a5;">{{ stats.escalated }}</div>
+        <div class="stat-lbl">Escalated</div>
+      </div>
+    </a>
+
+    <a href="{{ url_for('department.dashboard', status='Resolved') }}" class="stat-card" style="text-decoration: none; border-left: 4px solid #34d399;">
+      <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">✅</div>
+      <div>
+        <div class="stat-val" style="color: #34d399;">{{ stats.resolved }}</div>
+        <div class="stat-lbl">Resolved</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Filter Toolbar & View Switcher -->
+  <div class="filter-toolbar">
+    <form action="{{ url_for('department.dashboard') }}" method="GET" style="display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1;">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Search ID, problem, keyword, or address..." class="form-control" style="max-width: 320px; padding: 0.5rem 0.9rem; font-size: 0.875rem;">
+      
+      <select name="priority" class="form-control" style="max-width: 150px; padding: 0.5rem 0.9rem; font-size: 0.875rem;" onchange="this.form.submit()">
+        <option value="">All Priorities</option>
+        <option value="Critical" {% if priority_filter == 'Critical' %}selected{% endif %}>🔴 Critical</option>
+        <option value="High" {% if priority_filter == 'High' %}selected{% endif %}>🟠 High</option>
+        <option value="Medium" {% if priority_filter == 'Medium' %}selected{% endif %}>🟡 Medium</option>
+        <option value="Low" {% if priority_filter == 'Low' %}selected{% endif %}>🟢 Low</option>
+      </select>
+
+      <select name="status" class="form-control" style="max-width: 170px; padding: 0.5rem 0.9rem; font-size: 0.875rem;" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="Department Assigned" {% if status_filter == 'Department Assigned' %}selected{% endif %}>Assigned</option>
+        <option value="Accepted" {% if status_filter == 'Accepted' %}selected{% endif %}>Accepted</option>
+        <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+        <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved</option>
+        <option value="Escalated" {% if status_filter == 'Escalated' %}selected{% endif %}>⚠️ Escalated</option>
+      </select>
+
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      {% if priority_filter or status_filter or search_query %}
+      <a href="{{ url_for('department.dashboard') }}" class="btn btn-outline btn-sm">Reset</a>
+      {% endif %}
+    </form>
+
+    <div style="display: flex; gap: 0.35rem; background: rgba(15, 23, 42, 0.8); padding: 0.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+      <button type="button" class="btn btn-sm btn-outline active" id="btn-view-table">
+        📄 Table
+      </button>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-view-kanban">
+        📊 Kanban
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE VIEW SECTION -->
+  <div id="table-view-section">
+    <div class="data-table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Problem & Description</th>
+            <th>Location & Ward</th>
+            <th>Priority</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>SLA & Escalation</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr>
+            <td style="font-family: monospace; font-weight: 700; color: #60a5fa;">
+              <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}">{{ c.complaint_id }}</a>
+            </td>
+            <td>
+              <div style="font-weight: 600; font-size: 0.925rem;">{{ c.title }}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ c.description }}
+              </div>
+            </td>
+            <td>
+              <div style="font-size: 0.85rem;">{{ c.ward }}</div>
+              <div style="font-size: 0.775rem; color: var(--text-muted); max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ c.address }}</div>
+            </td>
+            <td>
+              <span class="badge {{ c.priority|priority_badge }}">
+                {{ c.priority }}
+              </span>
+            </td>
+            <td>
+              <div style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem;">
+                <span>{{ c.dept_icon }}</span> {{ c.dept_name }}
+              </div>
+            </td>
+            <td>
+              <span class="badge {{ c.status|status_badge }}">
+                {{ c.status }}
+              </span>
+            </td>
+            <td>
+              {% if c.is_escalated %}
+              <span class="badge badge-escalated">
+                ⚠️ Esc L{{ c.escalation_level }} ({{ c.reminder_count }} Reminders)
+              </span>
+              {% else %}
+              <span style="font-size: 0.8rem; color: #facc15;">
+                ⚡ {{ c.sla_hours }}h SLA
+              </span>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display: flex; gap: 0.4rem;">
+                <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}" class="btn btn-primary btn-sm" style="padding: 0.35rem 0.65rem;">
+                  Manage
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm btn-update-modal" data-id="{{ c.complaint_id }}" data-status="{{ c.status }}" data-worker="{{ c.assigned_worker or '' }}" style="padding: 0.35rem 0.65rem;">
+                  Update
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+              No complaints match the selected filter criteria.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- KANBAN BOARD SECTION (Initially Hidden) -->
+  <div id="kanban-view-section" class="kanban-board" style="display: none;">
+    <!-- COLUMN 1: Assigned / New -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span>📥 New & Assigned</span>
+        <span class="badge badge-indigo">
+          {{ complaints|selectattr('status', 'in', ['Submitted', 'AI Analyzed', 'Department Assigned'])|list|length }}
+        </span>
+      </div>
+      {% for c in complaints if c.status in ['Submitted', 'AI Analyzed', 'Department Assigned'] %}
+      <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}" class="kanban-card" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+          <span style="font-family: monospace; font-size: 0.8rem; color: #60a5fa;">{{ c.complaint_id }}</span>
+          <span class="badge {{ c.priority|priority_badge }}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">{{ c.priority }}</span>
+        </div>
+        <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">{{ c.title }}</div>
+        <div style="font-size: 0.775rem; color: var(--text-muted);">📍 {{ c.ward }}</div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- COLUMN 2: Accepted -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span>📋 Accepted</span>
+        <span class="badge badge-warning">
+          {{ complaints|selectattr('status', 'equalto', 'Accepted')|list|length }}
+        </span>
+      </div>
+      {% for c in complaints if c.status == 'Accepted' %}
+      <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}" class="kanban-card" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+          <span style="font-family: monospace; font-size: 0.8rem; color: #60a5fa;">{{ c.complaint_id }}</span>
+          <span class="badge {{ c.priority|priority_badge }}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">{{ c.priority }}</span>
+        </div>
+        <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">{{ c.title }}</div>
+        <div style="font-size: 0.775rem; color: #facc15;">Worker: {{ c.assigned_worker or 'Assigned' }}</div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- COLUMN 3: In Progress -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span>🔄 In Progress</span>
+        <span class="badge badge-amber">
+          {{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}
+        </span>
+      </div>
+      {% for c in complaints if c.status == 'In Progress' %}
+      <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}" class="kanban-card" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+          <span style="font-family: monospace; font-size: 0.8rem; color: #60a5fa;">{{ c.complaint_id }}</span>
+          <span class="badge {{ c.priority|priority_badge }}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">{{ c.priority }}</span>
+        </div>
+        <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">{{ c.title }}</div>
+        <div style="font-size: 0.775rem; color: #60a5fa;">👷 {{ c.assigned_worker }}</div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- COLUMN 4: Resolved -->
+    <div class="kanban-column">
+      <div class="kanban-column-header">
+        <span>✅ Resolved</span>
+        <span class="badge badge-success">
+          {{ complaints|selectattr('status', 'in', ['Resolved', 'Citizen Confirmed'])|list|length }}
+        </span>
+      </div>
+      {% for c in complaints if c.status in ['Resolved', 'Citizen Confirmed'] %}
+      <a href="{{ url_for('department.complaint_detail', complaint_id=c.complaint_id) }}" class="kanban-card" style="text-decoration: none; color: inherit; display: block;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+          <span style="font-family: monospace; font-size: 0.8rem; color: #60a5fa;">{{ c.complaint_id }}</span>
+          <span class="badge badge-success" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">Resolved</span>
+        </div>
+        <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.35rem;">{{ c.title }}</div>
+        <div style="font-size: 0.775rem; color: #4ade80;">✓ Verified Closure</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- QUICK STATUS UPDATE MODAL -->
+<div class="modal-backdrop" id="status-update-modal">
+  <div class="modal-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-glass);">
+      <h3 style="font-size: 1.25rem;">Update Complaint: <span id="modal-complaint-id-text" style="color: #60a5fa;"></span></h3>
+      <button type="button" onclick="closeModal('status-update-modal')" style="background:none; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer;">✕</button>
+    </div>
+
+    <form method="POST" id="status-update-form" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label" for="modal-status-select">Transition Status</label>
+        <select name="status" id="modal-status-select" class="form-control" required>
+          <option value="Accepted">Accepted (Acknowledge & Schedule)</option>
+          <option value="In Progress">In Progress (Field Squad Dispatched)</option>
+          <option value="Resolved">Resolved (Work Completed with Proof)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-worker-input">Assign Field Worker / Squad</label>
+        <input type="text" name="assigned_worker" id="modal-worker-input" class="form-control" placeholder="e.g. Squad #4, Road Crew #2">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-remarks-input">Official Remarks / Notes</label>
+        <textarea name="remarks" id="modal-remarks-input" class="form-control" placeholder="Add operational notes or resolution details..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Upload Proof of Resolution (Photo)</label>
+        <input type="file" name="proof_photo" accept="image/*" class="form-control">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('status-update-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save & Dispatch Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/department_dashboard.js') }}"></script>
+{% endblock %}

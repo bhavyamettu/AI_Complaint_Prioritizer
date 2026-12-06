@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Municipal Departments & SLAs — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem;">
+  <div style="margin-bottom: 2.5rem; text-align: center;">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(59, 130, 246, 0.1); padding: 0.35rem 0.9rem; border-radius: var(--radius-full); margin-bottom: 0.75rem;">
+      <span>🏢</span> City Municipal Directory
+    </div>
+    <h1 style="font-size: 2.25rem;">Connected Departments & SLAs</h1>
+    <p style="color: var(--text-secondary); max-width: 650px; margin: 0.5rem auto 0;">
+      Citizens do not need to memorize these departments—our AI automatically identifies and routes complaints to the appropriate engineering authority.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+    {% for d in departments %}
+    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+          <span style="font-size: 2.2rem;">{{ d.icon }}</span>
+          <div>
+            <h3 style="font-size: 1.15rem;">{{ d.name }}</h3>
+            <span style="font-size: 0.8rem; color: #60a5fa; font-weight: 600;">ID: {{ d.id }}</span>
+          </div>
+        </div>
+
+        <div style="background: rgba(10, 15, 29, 0.5); padding: 0.9rem 1rem; border-radius: var(--radius-md); font-size: 0.875rem; margin-bottom: 1rem;">
+          <div style="margin-bottom: 0.3rem;"><span style="color: var(--text-muted);">Head Officer:</span> <strong>{{ d.officer }}</strong></div>
+          <div style="margin-bottom: 0.3rem;"><span style="color: var(--text-muted);">Designation:</span> {{ d.role }}</div>
+          <div style="margin-bottom: 0.3rem;"><span style="color: var(--text-muted);">Email:</span> {{ d.email }}</div>
+          <div><span style="color: var(--text-muted);">Helpline:</span> {{ d.phone }}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--border-glass);">
+        <span style="font-size: 0.8rem; color: #facc15; font-weight: 600;">⚡ Active SLA Response</span>
+        <a href="{{ url_for('citizen.report') }}" class="btn btn-outline btn-sm">
+          Report Issue →
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

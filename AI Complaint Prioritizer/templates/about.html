@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}About AI Complaint Prioritizer — Architecture & Vision{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 2.5rem 1.5rem 5rem; max-width: 960px;">
+  <!-- Header -->
+  <div style="margin-bottom: 3rem; text-align: center;">
+    <div style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-primary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(59, 130, 246, 0.1); padding: 0.35rem 0.9rem; border-radius: var(--radius-full); margin-bottom: 0.75rem;">
+      <span>ℹ️</span> Smart Governance Framework
+    </div>
+    <h1 style="font-size: 2.5rem;">About AI Complaint Prioritizer</h1>
+    <p style="color: var(--text-secondary); font-size: 1.1rem; max-width: 720px; margin: 0.75rem auto 0; font-style: italic;">
+      "Our AI Complaint Prioritizer acts as a bridge between citizens and government departments by making complaint reporting simple, automatically identifying the appropriate department and priority, and continuously following up until the issue is resolved."
+    </p>
+  </div>
+
+  <!-- Vision Card -->
+  <div class="glass-card" style="margin-bottom: 2.5rem; border-left: 4px solid var(--accent-primary);">
+    <h3 style="font-size: 1.3rem; margin-bottom: 0.75rem;">💡 Project Purpose & Problem Statement</h3>
+    <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1rem;">
+      In traditional municipal systems, citizens often struggle to know which department handles a specific civic defect, emergency hazards get lost in general queues, and complaints frequently languish without accountability.
+    </p>
+    <p style="color: var(--text-primary); line-height: 1.7;">
+      <strong>AI Complaint Prioritizer</strong> eliminates these frictions through end-to-end automation: speech-to-text accessibility, multi-factor priority classification, automated routing, and an autonomous daily follow-up and escalation engine.
+    </p>
+  </div>
+
+  <!-- 6 AI Modules Breakdown -->
+  <div style="margin-bottom: 3rem;">
+    <h2 style="font-size: 1.6rem; margin-bottom: 1.5rem; text-align: center;">🤖 Core AI Capabilities</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+      
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎤</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 1 — Speech Recognition</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Converts real-time spoken voice complaints into clean text with Web Speech API integration, allowing accessible reporting without typing.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏷️</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 2 — Complaint Classification</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          NLP tokenization and semantic analysis accurately classify complaints into 14 civic categories (Garbage, Roads, Drainage, Streetlights, etc.).
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🏢</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 3 — Department Prediction</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Automatically routes complaints directly to the appropriate municipal authority without requiring citizens to know department structures.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">⚡</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 4 — Multi-Factor Priority</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Computes Critical 🔴, High 🟠, Medium 🟡, and Low 🟢 priority scores based on hazard severity, school/hospital proximity, and duration.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">👥</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 5 — Duplicate & Cluster Detection</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Detects when multiple residents report the same problem in a neighborhood, clustering them to elevate priority and avoid redundant dispatches.
+        </p>
+      </div>
+
+      <div class="glass-card">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔔</div>
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.35rem;">AI 6 — Follow-Up & Escalation</h4>
+        <p style="font-size: 0.875rem; color: var(--text-secondary);">
+          Maintains an autonomous timer: Dispatches reminders on Day 2 & 3, escalates to Senior Officers on Day 5, and notifies the Commissioner on Day 7.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Escalation Flow Chart -->
+  <div class="glass-card" style="margin-bottom: 3rem;">
+    <h3 style="font-size: 1.3rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+      <span>🔔</span> Continuous Escalation Schedule
+    </h3>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; text-align: center;">
+      <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+        <div style="color: #60a5fa; font-weight: 800; font-size: 1.1rem;">DAY 1</div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem;">Dispatched</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Complaint assigned to department</div>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+        <div style="color: #facc15; font-weight: 800; font-size: 1.1rem;">DAY 2</div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem;">Reminder #1</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Automated notice to field squad</div>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+        <div style="color: #fb923c; font-weight: 800; font-size: 1.1rem;">DAY 3</div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem;">Reminder #2</div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Urgent alert to Department Head</div>
+      </div>
+
+      <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: var(--radius-md); border: 1px solid rgba(239, 68, 68, 0.3);">
+        <div style="color: #f87171; font-weight: 800; font-size: 1.1rem;">DAY 5</div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem;">Escalation L1</div>
+        <div style="font-size: 0.75rem; color: #fca5a5; margin-top: 0.25rem;">Senior Zonal Officer intervention</div>
+      </div>
+
+      <div style="background: rgba(239, 68, 68, 0.2); padding: 1rem; border-radius: var(--radius-md); border: 1px solid #ef4444;">
+        <div style="color: #ef4444; font-weight: 800; font-size: 1.1rem;">DAY 7</div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem;">Escalation L2</div>
+        <div style="font-size: 0.75rem; color: #fca5a5; margin-top: 0.25rem;">Municipal Commissioner Taskforce</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technology Architecture -->
+  <div class="glass-card">
+    <h3 style="font-size: 1.3rem; margin-bottom: 1rem;">⚙️ Technology Architecture</h3>
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.925rem; color: var(--text-secondary);">
+      <li>🔹 <strong>Backend:</strong> Python &bull; Flask Modular Framework &bull; REST APIs</li>
+      <li>🔹 <strong>Database:</strong> SQLite Relational Schema with Automated Seeder & Indexes</li>
+      <li>🔹 <strong>AI / NLP Engine:</strong> Multi-factor Priority Classifier &bull; Intent Extractor &bull; Speech-to-Text</li>
+      <li>🔹 <strong>Frontend:</strong> Modern Glassmorphism CSS Design System &bull; Vanilla JavaScript &bull; Web Speech API &bull; Leaflet Maps &bull; Chart.js</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

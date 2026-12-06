@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint Registered — {{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.5rem 5rem;">
+  <div class="success-hero">
+    <div class="success-icon-badge">
+      ✓
+    </div>
+
+    <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">
+      Complaint Successfully Registered!
+    </h1>
+    <p style="color: var(--text-secondary); font-size: 1.05rem;">
+      Our AI engine has analyzed your complaint, assigned an appropriate priority rating, and dispatched it directly to the designated municipal department.
+    </p>
+
+    <!-- Complaint ID Copy Box -->
+    <div class="complaint-id-box" id="complaint-id-box">
+      <span>{{ complaint.complaint_id }}</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="copyText('{{ complaint.complaint_id }}')" title="Copy Tracking ID">
+        📋 Copy ID
+      </button>
+    </div>
+
+    <!-- AI Dispatch Breakdown Card -->
+    <div class="glass-card" style="text-align: left; margin: 2rem 0; background: rgba(17, 24, 39, 0.9);">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--border-glass); margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Status</span>
+          <div style="font-size: 1.1rem; font-weight: 700; color: #93c5fd;">{{ complaint.status }}</div>
+        </div>
+        <div>
+          <span class="badge {{ complaint.priority|priority_badge }}" style="font-size: 0.9rem; padding: 0.4rem 1rem;">
+            {{ complaint.priority }} Priority
+          </span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Assigned Department</div>
+          <div style="font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem;">
+            <span>{{ complaint.dept_icon }}</span> {{ complaint.dept_name }}
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Officer in Charge</div>
+          <div style="font-weight: 700; font-size: 1.05rem; margin-top: 0.2rem;">
+            {{ complaint.officer_name }}
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Target SLA Response</div>
+          <div style="font-weight: 700; font-size: 1.05rem; color: #facc15; margin-top: 0.2rem;">
+            ⚡ {{ complaint.sla_hours }} Hours
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Registered Category</div>
+          <div style="font-weight: 700; font-size: 1.05rem; color: #60a5fa; margin-top: 0.2rem;">
+            {{ complaint.category }}
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(10, 15, 29, 0.7); border-left: 3px solid var(--accent-primary); padding: 0.9rem 1.1rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 0.875rem; color: var(--text-secondary); line-height: 1.5;">
+        <strong>AI Dispatch Rationale:</strong> {{ complaint.ai_reasoning }}
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+      <a href="{{ url_for('citizen.track_detail', complaint_id=complaint.complaint_id) }}" class="btn btn-primary btn-lg" id="btn-track-success">
+        🔍 Track Progress Live →
+      </a>
+      <a href="{{ url_for('citizen.report') }}" class="btn btn-outline btn-lg">
+        📝 Report Another Problem
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

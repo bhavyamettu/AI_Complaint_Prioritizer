@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Complaint Prioritizer - Community complaint reporting with intelligent AI categorization, automated department routing, priority scoring, and continuous follow-up escalation.">
+  <title>{% block title %}AI Complaint Prioritizer — Report. Prioritize. Resolve.{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- App Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/glassmorphism.css') }}">
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="{{ url_for('citizen.home') }}" class="brand-logo" id="brand-home-link">
+        <div class="logo-icon">🤖</div>
+        <div>
+          <span>AI</span> <span class="brand-highlight">Prioritizer</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="{{ url_for('citizen.home') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">🏠 Home</a></li>
+          <li><a href="{{ url_for('citizen.report') }}" class="nav-link {% if request.path == '/report' %}active{% endif %}">📝 Report Problem</a></li>
+          <li><a href="{{ url_for('citizen.track_search') }}" class="nav-link {% if '/track' in request.path %}active{% endif %}">🔍 Track Complaint</a></li>
+          <li><a href="{{ url_for('community.community_dashboard') }}" class="nav-link {% if request.path == '/community' %}active{% endif %}">📊 Community</a></li>
+          <li><a href="{{ url_for('community.departments_list') }}" class="nav-link {% if request.path == '/departments' %}active{% endif %}">🏢 Departments</a></li>
+          <li><a href="{{ url_for('community.about_page') }}" class="nav-link {% if request.path == '/about' %}active{% endif %}">ℹ️ About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('citizen.report', emergency=1) }}" class="nav-emergency-btn" id="nav-emergency-link">
+          <span class="pulse-dot"></span> Emergency Alert
+        </a>
+        <a href="{{ url_for('department.dashboard') }}" class="btn btn-secondary btn-sm" id="nav-dept-login-link">
+          🏛️ Officer Portal
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Toast Notifications -->
+  <div class="toast-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast toast-{{ category }}">
+            <span>{% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}</span>
+            <div style="flex: 1;">{{ message }}</div>
+            <button style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:1.1rem;" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Area -->
+  <main style="flex: 1;">
+    {% if not_found %}
+    <div class="container" style="padding: 5rem 1.5rem; text-align: center;">
+      <div style="font-size: 4rem; margin-bottom: 1rem;">🔍</div>
+      <h1 style="font-size: 2.25rem; margin-bottom: 0.75rem;">404 - Page Not Found</h1>
+      <p style="color: var(--text-secondary); max-width: 500px; margin: 0 auto 2rem; line-height: 1.6;">
+        The complaint, department, or page you are trying to access does not exist or has been moved.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 1rem;">
+        <a href="{{ url_for('citizen.home') }}" class="btn btn-primary btn-lg">🏠 Return Home</a>
+        <a href="{{ url_for('citizen.track_search') }}" class="btn btn-outline btn-lg">🔍 Track Complaint</a>
+      </div>
+    </div>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="margin-bottom: 0.75rem;">
+            <div class="logo-icon">🤖</div>
+            <div>AI <span class="brand-highlight">Complaint Prioritizer</span></div>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-secondary); max-width: 320px;">
+            Bridging citizens and municipal departments through automated AI categorization, multi-factor priority scoring, continuous follow-ups, and transparent issue resolution.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Citizens</h5>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('citizen.report') }}">Report a Complaint</a></li>
+            <li><a href="{{ url_for('citizen.report') }}#voice-mode">🎤 Voice Complaint</a></li>
+            <li><a href="{{ url_for('citizen.track_search') }}">Track by Complaint ID</a></li>
+            <li><a href="{{ url_for('citizen.report', emergency=1) }}">🚨 Emergency Reporting</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Departments</h5>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('department.dashboard') }}">Officer Dashboard</a></li>
+            <li><a href="{{ url_for('community.departments_list') }}">Departments & SLAs</a></li>
+            <li><a href="{{ url_for('community.community_dashboard') }}">Public Community Stats</a></li>
+            <li><a href="{{ url_for('community.about_page') }}">AI Pipeline & SLA Rules</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Motto</h5>
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+            <p style="font-style: italic; color: #93c5fd; font-size: 0.9rem;">
+              "Report. Prioritize. Resolve."
+            </p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+              Empowering civic transparency with AI-driven continuous follow-up and multi-tier escalations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 AI Complaint Prioritizer. Built for Smart Civic Governance.</div>
+        <div>Continuous Escalation & AI Dispatch Engine v2.4</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS & Chart.js -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Core Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

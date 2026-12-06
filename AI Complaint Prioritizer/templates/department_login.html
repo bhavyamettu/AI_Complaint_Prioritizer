@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Officer Portal Login — AI Complaint Prioritizer{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 4rem 1.5rem; max-width: 600px;">
+  <div class="glass-card" style="padding: 2.5rem; text-align: center; border: 1px solid var(--border-glass-hover); box-shadow: var(--shadow-lg);">
+    <div style="width: 64px; height: 64px; border-radius: var(--radius-md); background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem;">
+      🏛️
+    </div>
+
+    <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Municipal Officer Portal</h1>
+    <p style="color: var(--text-secondary); font-size: 0.925rem; margin-bottom: 2rem;">
+      Select your municipal department and officer role to access incoming prioritized complaints, assign field workers, and log resolution proofs.
+    </p>
+
+    <form action="{{ url_for('department.login') }}" method="POST" style="text-align: left;">
+      <div class="form-group">
+        <label class="form-label" for="department_id">Select Municipal Department</label>
+        <select name="department_id" id="department_id" class="form-control" required>
+          <option value="ALL">🏛️ All Departments (Central Administrator)</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}">{{ dept.icon }} {{ dept.name }} ({{ dept.officer }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="role">Officer Designation / Role</label>
+        <select name="role" id="role" class="form-control">
+          <option value="Chief Department Inspector">Chief Department Inspector</option>
+          <option value="Executive Engineer">Executive Engineer</option>
+          <option value="Zonal Superintendent">Zonal Superintendent</option>
+          <option value="Field Squad Lead">Field Squad Lead</option>
+          <option value="Municipal Administrator">Municipal Administrator</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="officer_name">Officer Name</label>
+        <input type="text" name="officer_name" id="officer_name" class="form-control" placeholder="Leave blank to use default department head name">
+      </div>
+
+      <div style="margin-top: 2rem;">
+        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="btn-submit-login">
+          🔐 Log In to Dashboard →
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
